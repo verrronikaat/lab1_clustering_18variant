@@ -73,3 +73,83 @@ results = pd.DataFrame([{
 results_path = os.path.join(results_dir, 'digits_results.csv')
 results.to_csv(results_path, index=False)
 print(f"\n[4] Результаты сохранены в {results_path}")
+
+# ============================================================
+# Пункты 5-6: Метод локтя и силуэта
+# ============================================================
+print("\n" + "=" * 60)
+print("Пункты 5-6: Метод локтя и силуэта")
+print("=" * 60)
+
+from sklearn.metrics import silhouette_score
+import matplotlib.pyplot as plt
+
+# 5.1 Метод локтя для k-means++
+print("\n[5.1] Метод локтя для k-means++")
+inertia_pp = []
+silhouette_pp = []
+K_range = range(2, 21)
+
+for k in K_range:
+    kmeans = KMeans(n_clusters=k, init='k-means++', n_init=10, random_state=42)
+    kmeans.fit(X_digits)
+    inertia_pp.append(kmeans.inertia_)
+    silhouette_pp.append(silhouette_score(X_digits, kmeans.labels_))
+    print(f"k={k}: inertia={kmeans.inertia_:.0f}, silhouette={silhouette_pp[-1]:.4f}")
+
+# 5.2 Метод локтя для k-means с init='random'
+print("\n[5.2] Метод локтя для init='random'")
+inertia_random = []
+silhouette_random = []
+
+for k in K_range:
+    kmeans = KMeans(n_clusters=k, init='random', n_init=10, random_state=42)
+    kmeans.fit(X_digits)
+    inertia_random.append(kmeans.inertia_)
+    silhouette_random.append(silhouette_score(X_digits, kmeans.labels_))
+    print(f"k={k}: inertia={kmeans.inertia_:.0f}, silhouette={silhouette_random[-1]:.4f}")
+
+# 5.3 Визуализация метода локтя
+print("\n[5.3] Построение графиков...")
+
+# Создаём папку для рисунков
+import os
+current_dir = os.path.dirname(os.path.abspath(__file__))
+results_dir = os.path.join(os.path.dirname(current_dir), 'results')
+figures_dir = os.path.join(results_dir, 'figures')
+os.makedirs(figures_dir, exist_ok=True)
+
+fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+
+# График локтя для k-means++
+axes[0, 0].plot(K_range, inertia_pp, 'bo-')
+axes[0, 0].set_xlabel('Количество кластеров (k)')
+axes[0, 0].set_ylabel('Сумма квадратов расстояний (Inertia)')
+axes[0, 0].set_title('Метод локтя - k-means++')
+axes[0, 0].grid(True)
+
+# График локтя для random
+axes[0, 1].plot(K_range, inertia_random, 'ro-')
+axes[0, 1].set_xlabel('Количество кластеров (k)')
+axes[0, 1].set_ylabel('Сумма квадратов расстояний (Inertia)')
+axes[0, 1].set_title('Метод локтя - init=random')
+axes[0, 1].grid(True)
+
+# График силуэта для k-means++
+axes[1, 0].plot(K_range, silhouette_pp, 'go-')
+axes[1, 0].set_xlabel('Количество кластеров (k)')
+axes[1, 0].set_ylabel('Коэффициент силуэта')
+axes[1, 0].set_title('Метод силуэта - k-means++')
+axes[1, 0].grid(True)
+
+# График силуэта для random
+axes[1, 1].plot(K_range, silhouette_random, 'mo-')
+axes[1, 1].set_xlabel('Количество кластеров (k)')
+axes[1, 1].set_ylabel('Коэффициент силуэта')
+axes[1, 1].set_title('Метод силуэта - init=random')
+axes[1, 1].grid(True)
+
+plt.tight_layout()
+plt.savefig(os.path.join(figures_dir, 'elbow_silhouette.png'), dpi=150)
+print(f"График сохранён в: {os.path.join(figures_dir, 'elbow_silhouette.png')}")
+plt.show()
