@@ -57,6 +57,19 @@ results = pd.DataFrame([{
     'ami_kmeans++': ami_pp,
     'time_kmeans++': time_pp
 }])
-results.to_csv('../results/digits_results.csv', index=False)
-print("\n[4] Результаты сохранены в results/digits_results.csv")
-print("\nПункты 1-4 выполнены!")
+# Сохраняем результаты
+import os
+current_dir = os.path.dirname(os.path.abspath(__file__))
+results_dir = os.path.join(os.path.dirname(current_dir), 'results')
+os.makedirs(results_dir, exist_ok=True)
+
+results = pd.DataFrame([{
+    'dataset': 'digits',
+    'n_clusters': n_clusters,
+    'ari_kmeans++': ari_pp,
+    'ami_kmeans++': ami_pp,
+    'time_kmeans++': time_pp
+}])
+results_path = os.path.join(results_dir, 'digits_results.csv')
+results.to_csv(results_path, index=False)
+print(f"\n[4] Результаты сохранены в {results_path}")
